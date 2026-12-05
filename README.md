@@ -37,8 +37,10 @@ Space record URIs use
 `at:space/{authority}/link.latr.personal/self/{author}/{collection}/{rkey}`.
 
 `link.latr.spaces.migratePublic` copies a bounded page of public bookmarks and
-metadata into the space, retaining public originals. The gateway must verify
-copies and report conflicts; deletion requires a separate deliberate action.
+metadata into the space, then deletes public originals only after verifying
+destination contents. Source deletion uses CID preconditions so concurrent public
+edits remain untouched and are reported as conflicts. Historical public copies
+elsewhere cannot be retracted.
 Both migration methods carry their larger upstream DPoP proof pools in the JSON
 request body. Spaces currently lack the public repository's `swapRecord`
 compare-and-swap field, so clients must not claim equivalent concurrency

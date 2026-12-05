@@ -24,6 +24,8 @@ describe("L@tr OAuth scopes", () => {
     ]);
     expect(LATR_REPO_OAUTH_SCOPES).toEqual([
       LATR_PERSONAL_SPACE_OAUTH_SCOPE,
+      "repo:community.lexicon.bookmarks.bookmark?action=delete",
+      "repo:link.latr.bookmarks.metadata?action=delete",
       ...LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES,
     ]);
     expect(LATR_REPO_OAUTH_SCOPES.join(" ")).not.toContain("action=create&action=update&action=delete");

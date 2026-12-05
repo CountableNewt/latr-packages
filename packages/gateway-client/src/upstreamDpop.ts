@@ -46,11 +46,11 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
     if (is("setPreferences")) return normal([get(1), write()]);
     if (is("migrateBookmarks")) return {
       transport: "body",
-      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 40), list(200), get(25), write(25)],
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 40), list(200), get(75), write(25), spec("com.atproto.repo.applyWrites", "POST", 25)],
     };
     if (is("migratePublic")) return {
       transport: "body",
-      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(100), write(25)],
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(100), write(25), spec("com.atproto.repo.applyWrites", "POST", 25)],
     };
   }
   return null;

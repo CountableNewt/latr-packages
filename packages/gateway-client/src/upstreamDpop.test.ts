@@ -22,10 +22,10 @@ describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
       ["POST", "/xrpc/link.latr.bookmarks.syncMetadata", "header", 11],
       ["POST", "/xrpc/link.latr.bookmarks.setState", "header", 4],
       ["POST", "/xrpc/link.latr.bookmarks.deleteBookmark", "header", 4],
-      ["POST", "/xrpc/link.latr.bookmarks.migrateLegacy", "body", 291],
+      ["POST", "/xrpc/link.latr.bookmarks.migrateLegacy", "body", 366],
       ["GET", "/xrpc/link.latr.preferences.getPreferences", "header", 2],
       ["POST", "/xrpc/link.latr.preferences.setPreferences", "header", 3],
-      ["POST", "/xrpc/link.latr.spaces.migratePublic", "body", 152],
+      ["POST", "/xrpc/link.latr.spaces.migratePublic", "body", 177],
       ["GET", "/xrpc/link.latr.auth.probe", "header", 4],
     ] as const;
 
@@ -80,8 +80,8 @@ describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
     expect(input.limit).toBe(12);
     expect(input.cursor).toBe("retry-cursor");
     expect(input.future).toBe(true);
-    expect(input.upstreamDpopProof.split(",")).toHaveLength(291);
-    expect(nonceIndex).toBe(291);
+    expect(input.upstreamDpopProof.split(",")).toHaveLength(366);
+    expect(nonceIndex).toBe(366);
   });
 });
 

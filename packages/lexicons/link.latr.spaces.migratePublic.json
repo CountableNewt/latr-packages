@@ -3,7 +3,7 @@
   "id": "link.latr.spaces.migratePublic",
   "defs": {
     "main": {
-      "description": "L@tr XRPC method link.latr.spaces.migratePublic.",
+      "description": "Move public bookmarks and metadata into the personal space; delete originals using CID preconditions only after verifying private destination records.",
       "type": "procedure",
       "input": {
         "encoding": "application/json",
@@ -37,7 +37,8 @@
             "scanned",
             "copied",
             "reused",
-            "skippedConflict"
+            "skippedConflict",
+            "retired"
           ],
           "properties": {
             "ok": {
@@ -56,6 +57,10 @@
               "minimum": 0
             },
             "skippedConflict": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retired": {
               "type": "integer",
               "minimum": 0
             },
