@@ -25,7 +25,7 @@ describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
       ["POST", "/xrpc/link.latr.bookmarks.migrateLegacy", "body", 291],
       ["GET", "/xrpc/link.latr.preferences.getPreferences", "header", 2],
       ["POST", "/xrpc/link.latr.preferences.setPreferences", "header", 3],
-      ["POST", "/xrpc/link.latr.spaces.migratePublic", "body", 102],
+      ["POST", "/xrpc/link.latr.spaces.migratePublic", "body", 152],
       ["GET", "/xrpc/link.latr.auth.probe", "header", 4],
     ] as const;
 

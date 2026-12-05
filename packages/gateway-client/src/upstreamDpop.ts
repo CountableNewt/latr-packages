@@ -49,7 +49,7 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
     };
     if (is("migratePublic")) return {
       transport: "body",
-      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(50), write(25)],
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(100), write(25)],
     };
   }
   return null;
