@@ -104,7 +104,7 @@ describe("XRPC method contracts", () => {
     return ["query", "procedure"].includes(json.defs?.main?.type ?? "");
   });
 
-  it("publishes all 28 methods", () => expect(methodFiles).toHaveLength(28));
+  it("publishes all 31 methods", () => expect(methodFiles).toHaveLength(31));
 
   it("keeps generated client descriptors in parity with published methods", async () => {
     const { LATR_XRPC } = await import("../../gateway-client/src/xrpc");
@@ -164,5 +164,24 @@ describe("bookmark tag XRPC contracts", () => {
     expect(setTags.input.schema.required).toEqual(["bookmarkUri", "tags"]);
     expect(setTags.input.schema.properties.tags.maxLength).toBe(100);
     expect(setTags.input.schema.properties.tags.items).toMatchObject({ maxLength: 640, maxGraphemes: 64 });
+  });
+});
+
+
+describe("personal space", () => {
+  it("reuses the community bookmark schema without moving its authority", () => {
+    const space = JSON.parse(readFileSync(join(ROOT, "link.latr.personal.json"), "utf8"));
+    expect(space.defs.main.type).toBe("space");
+    expect(space.defs.main.key).toBe("literal:self");
+    expect(space.defs.main.collections).toEqual([
+      "community.lexicon.bookmarks.bookmark", "link.latr.bookmarks.metadata", "link.latr.actor.preferences",
+    ]);
+  });
+  it("defines portable appearance values", () => {
+    const preferences = JSON.parse(readFileSync(join(ROOT, "link.latr.actor.preferences.json"), "utf8"));
+    expect(preferences.defs.main.key).toBe("literal:self");
+    expect(preferences.defs.main.record.properties.theme.enum).toEqual(["system", "light", "dark"]);
+    expect(preferences.defs.main.record.properties.font.enum).toEqual(["sans", "serif", "mono"]);
+    expect(preferences.defs.main.record.properties.boldText.type).toBe("boolean");
   });
 });

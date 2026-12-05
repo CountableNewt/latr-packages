@@ -7,6 +7,13 @@ export const COLLECTION_BOOKMARK = "community.lexicon.bookmarks.bookmark" as con
 /** L@tr-owned durable fields that are not part of the community bookmark. */
 export const COLLECTION_BOOKMARK_METADATA = "link.latr.bookmarks.metadata" as const;
 
+/** Personal data stays outside the public broadcast repository. */
+export const LATR_PERSONAL_SPACE_TYPE = "link.latr.personal" as const;
+export const LATR_PERSONAL_SPACE_KEY = "self" as const;
+export const COLLECTION_PREFERENCES = "link.latr.actor.preferences" as const;
+export const LATR_PERSONAL_SPACE_OAUTH_SCOPE =
+  `space:${LATR_PERSONAL_SPACE_TYPE}?manage=create&collection=${COLLECTION_BOOKMARK}&collection=${COLLECTION_BOOKMARK_METADATA}&collection=${COLLECTION_PREFERENCES}` as const;
+
 /** Pre-domain-correction collections retained for one-time repo migration. */
 export const LEGACY_COLLECTION_SAVED_EXTERNAL = "com.latr.saved.external" as const;
 export const LEGACY_COLLECTION_SAVED_ITEM = "com.latr.saved.item" as const;
@@ -31,15 +38,11 @@ export const LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES = [
   `repo:${LEGACY_COLLECTION_SAVED_ITEM}?action=delete`,
 ] as const;
 
-/**
- * Complete L@tr repository access requested by first-party clients.
- *
- * Keep cross-namespace bookmarks and transitional cleanup explicit. Only
- * L@tr-owned bookmark metadata is covered by `link.latr.authFull`.
+/** First-party apps write personal data only in the user's own space.
+ * Public delete-only legacy grants remain for explicit migration cleanup.
  */
 export const LATR_REPO_OAUTH_SCOPES = [
-  ...LATR_BOOKMARK_REPO_OAUTH_SCOPES,
-  LATR_READING_STATE_OAUTH_SCOPE,
+  LATR_PERSONAL_SPACE_OAUTH_SCOPE,
   ...LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES,
 ] as const;
 

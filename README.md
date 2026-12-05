@@ -20,3 +20,26 @@ scripts/check.sh
 ## License
 
 MIT
+
+### Personal spaces
+
+L@tr personal data uses a `link.latr.personal` space with key `self` and the
+`com.atproto.personalspace.policy` access policy. The space holds ordinary
+`community.lexicon.bookmarks.bookmark` records, `link.latr.bookmarks.metadata`,
+and a `link.latr.actor.preferences` record with key `self`. Reusing the community
+bookmark lexicon preserves its schema and namespace; access is determined by the
+space rather than by the namespace owner.
+
+First-party OAuth clients must request `LATR_PERSONAL_SPACE_OAUTH_SCOPE` and
+reauthorize existing accounts. Normal reads and writes target
+`com.atproto.space.*` and must never fall back to public repository writes.
+Space record URIs use
+`at:space/{authority}/link.latr.personal/self/{author}/{collection}/{rkey}`.
+
+`link.latr.spaces.migratePublic` copies a bounded page of public bookmarks and
+metadata into the space, retaining public originals. The gateway must verify
+copies and report conflicts; deletion requires a separate deliberate action.
+Both migration methods carry their larger upstream DPoP proof pools in the JSON
+request body. Spaces currently lack the public repository's `swapRecord`
+compare-and-swap field, so clients must not claim equivalent concurrency
+protection. Space access controls are not end-to-end encryption.

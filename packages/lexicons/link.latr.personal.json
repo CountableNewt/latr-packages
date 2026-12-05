@@ -1,0 +1,17 @@
+{
+  "lexicon": 1,
+  "id": "link.latr.personal",
+  "defs": {
+    "main": {
+      "type": "space",
+      "key": "literal:self",
+      "title": "L@tr Personal Library",
+      "description": "Private bookmarks, reading state, and preferences, accessible only to the account and its authorized apps.",
+      "collections": [
+        "community.lexicon.bookmarks.bookmark",
+        "link.latr.bookmarks.metadata",
+        "link.latr.actor.preferences"
+      ]
+    }
+  }
+}

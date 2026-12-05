@@ -1,0 +1,36 @@
+{
+  "lexicon": 1,
+  "id": "link.latr.actor.preferences",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "theme": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "sans",
+              "serif",
+              "mono"
+            ]
+          },
+          "boldText": {
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "Account preferences shared across L@tr clients inside a personal space."
+    }
+  }
+}

@@ -12,17 +12,21 @@ import {
 describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
   test("publishes the ordered proof contracts for every bookmark XRPC route", () => {
     const cases = [
-      ["GET", "/xrpc/link.latr.bookmarks.listBookmarks?limit=50", "header", 9],
-      ["GET", "/xrpc/link.latr.bookmarks.listTags?limit=100", "header", 1],
-      ["GET", "/xrpc/link.latr.bookmarks.getBookmark#subject", "header", 9],
-      ["POST", "/xrpc/link.latr.bookmarks.saveBookmark", "header", 11],
-      ["POST", "/xrpc/link.latr.bookmarks.setTags", "header", 4],
-      ["POST", "/xrpc/link.latr.bookmarks.renameTag", "header", 2],
-      ["POST", "/xrpc/link.latr.bookmarks.deleteTag", "header", 2],
-      ["POST", "/xrpc/link.latr.bookmarks.syncMetadata", "header", 10],
-      ["PATCH", "/xrpc/link.latr.bookmarks.setState", "header", 3],
-      ["POST", "/xrpc/link.latr.bookmarks.deleteBookmark", "header", 3],
-      ["POST", "/xrpc/link.latr.bookmarks.migrateLegacy", "body", 90],
+      ["GET", "/xrpc/link.latr.bookmarks.listBookmarks?limit=50", "header", 10],
+      ["GET", "/xrpc/link.latr.bookmarks.listTags?limit=100", "header", 2],
+      ["GET", "/xrpc/link.latr.bookmarks.getBookmark#subject", "header", 10],
+      ["POST", "/xrpc/link.latr.bookmarks.saveBookmark", "header", 12],
+      ["POST", "/xrpc/link.latr.bookmarks.setTags", "header", 5],
+      ["POST", "/xrpc/link.latr.bookmarks.renameTag", "header", 3],
+      ["POST", "/xrpc/link.latr.bookmarks.deleteTag", "header", 3],
+      ["POST", "/xrpc/link.latr.bookmarks.syncMetadata", "header", 11],
+      ["POST", "/xrpc/link.latr.bookmarks.setState", "header", 4],
+      ["POST", "/xrpc/link.latr.bookmarks.deleteBookmark", "header", 4],
+      ["POST", "/xrpc/link.latr.bookmarks.migrateLegacy", "body", 291],
+      ["GET", "/xrpc/link.latr.preferences.getPreferences", "header", 2],
+      ["POST", "/xrpc/link.latr.preferences.setPreferences", "header", 3],
+      ["POST", "/xrpc/link.latr.spaces.migratePublic", "body", 102],
+      ["GET", "/xrpc/link.latr.auth.probe", "header", 4],
     ] as const;
 
     for (const [method, path, transport, proofCount] of cases) {
@@ -30,6 +34,13 @@ describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
       expect(plan?.transport).toBe(transport);
       expect(plan?.specs.reduce((sum, spec) => sum + (spec.count ?? 1), 0)).toBe(proofCount);
     }
+  });
+
+  test("ordinary requests only target private space data", () => {
+    const plan = bookmarkUpstreamProofPlanForGatewayRequest("POST", "/xrpc/link.latr.bookmarks.saveBookmark")!;
+    expect(plan.specs.every((spec) => spec.xrpcMethod.startsWith("com.atproto.space."))).toBe(true);
+    expect(plan.specs[0]?.xrpcMethod).toBe("com.atproto.space.createSpace");
+    expect(bookmarkUpstreamProofPlanForGatewayRequest("PATCH", "/xrpc/link.latr.bookmarks.setState")).toBeNull();
   });
 
   test("rejects incorrect verbs and unrelated routes", () => {
@@ -67,8 +78,8 @@ describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
     expect(input.limit).toBe(12);
     expect(input.cursor).toBe("retry-cursor");
     expect(input.future).toBe(true);
-    expect(input.upstreamDpopProof.split(",")).toHaveLength(90);
-    expect(nonceIndex).toBe(90);
+    expect(input.upstreamDpopProof.split(",")).toHaveLength(291);
+    expect(nonceIndex).toBe(291);
   });
 });
 

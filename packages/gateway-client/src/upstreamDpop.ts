@@ -22,82 +22,34 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
 ): LatrBookmarkUpstreamProofPlan | null {
   const method = gatewayMethod.toUpperCase();
   const path = normalizedGatewayPath(gatewayPath);
-
-  if (method === "GET" && path === latrXrpcPath(LATR_XRPC.listBookmarks)) {
-    return { transport: "header", specs: [{ xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 9 }] };
+  const spec = (xr: string, verb: "GET" | "POST", count = 1): UpstreamProofSpec => ({ xrpcMethod: xr, httpMethod: verb, count });
+  const ensure = spec("com.atproto.space.createSpace", "POST");
+  const list = (count: number) => spec("com.atproto.space.listRecords", "GET", count);
+  const get = (count: number) => spec("com.atproto.space.getRecord", "GET", count);
+  const write = (count = 1) => spec("com.atproto.space.applyWrites", "POST", count);
+  const normal = (specs: UpstreamProofSpec[]): LatrBookmarkUpstreamProofPlan => ({ transport: "header", specs: [ensure, ...specs] });
+  const is = (name: keyof typeof LATR_XRPC) => path === latrXrpcPath(LATR_XRPC[name]);
+  if (method === "GET") {
+    if (is("listBookmarks")) return normal([list(9)]);
+    if (is("listTags")) return normal([list(1)]);
+    if (is("getBookmark")) return normal([list(8), get(1)]);
+    if (is("getPreferences")) return normal([get(1)]);
+    if (is("authProbe")) return normal([spec("com.atproto.server.getSession", "GET"), list(2)]);
   }
-  if (method === "GET" && path === latrXrpcPath(LATR_XRPC.listTags)) {
-    return { transport: "header", specs: [{ xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 1 }] };
-  }
-  if (method === "GET" && path === latrXrpcPath(LATR_XRPC.getBookmark)) {
-    return {
-      transport: "header",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 8 },
-        { xrpcMethod: "com.atproto.repo.getRecord", httpMethod: "GET", count: 1 },
-      ],
-    };
-  }
-  if (method === "POST" && path === latrXrpcPath(LATR_XRPC.saveBookmark)) {
-    return {
-      transport: "header",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 8 },
-        { xrpcMethod: "com.atproto.repo.getRecord", httpMethod: "GET", count: 2 },
-        { xrpcMethod: "com.atproto.repo.applyWrites", httpMethod: "POST", count: 1 },
-      ],
-    };
-  }
-  if (method === "POST" && path === latrXrpcPath(LATR_XRPC.setBookmarkTags)) {
-    return {
-      transport: "header",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.getRecord", httpMethod: "GET", count: 3 },
-        { xrpcMethod: "com.atproto.repo.applyWrites", httpMethod: "POST", count: 1 },
-      ],
-    };
-  }
-  if (
-    method === "POST" &&
-    (path === latrXrpcPath(LATR_XRPC.renameBookmarkTag) || path === latrXrpcPath(LATR_XRPC.deleteBookmarkTag))
-  ) {
-    return {
-      transport: "header",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 1 },
-        { xrpcMethod: "com.atproto.repo.applyWrites", httpMethod: "POST", count: 1 },
-      ],
-    };
-  }
-  if (method === "POST" && path === latrXrpcPath(LATR_XRPC.syncBookmarkMetadata)) {
-    return {
-      transport: "header",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 9 },
-        { xrpcMethod: "com.atproto.repo.applyWrites", httpMethod: "POST", count: 1 },
-      ],
-    };
-  }
-  if (
-    (method === "PATCH" && path === latrXrpcPath(LATR_XRPC.setBookmarkState)) ||
-    (method === "POST" && path === latrXrpcPath(LATR_XRPC.deleteBookmark))
-  ) {
-    return {
-      transport: "header",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.getRecord", httpMethod: "GET", count: 2 },
-        { xrpcMethod: "com.atproto.repo.applyWrites", httpMethod: "POST", count: 1 },
-      ],
-    };
-  }
-  if (method === "POST" && path === latrXrpcPath(LATR_XRPC.migrateBookmarks)) {
-    return {
+  if (method === "POST") {
+    if (is("saveBookmark")) return normal([list(8), get(2), write()]);
+    if (is("setBookmarkTags")) return normal([get(3), write()]);
+    if (is("renameBookmarkTag") || is("deleteBookmarkTag")) return normal([list(1), write()]);
+    if (is("syncBookmarkMetadata")) return normal([list(9), write()]);
+    if (is("setBookmarkState") || is("deleteBookmark")) return normal([get(2), write()]);
+    if (is("setPreferences")) return normal([get(1), write()]);
+    if (is("migrateBookmarks")) return {
       transport: "body",
-      specs: [
-        { xrpcMethod: "com.atproto.repo.listRecords", httpMethod: "GET", count: 40 },
-        { xrpcMethod: "com.atproto.repo.getRecord", httpMethod: "GET", count: 25 },
-        { xrpcMethod: "com.atproto.repo.applyWrites", httpMethod: "POST", count: 25 },
-      ],
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 40), list(200), get(25), write(25)],
+    };
+    if (is("migratePublic")) return {
+      transport: "body",
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(50), write(25)],
     };
   }
   return null;

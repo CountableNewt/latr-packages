@@ -52,7 +52,33 @@ const bookmarkView = ref("link.latr.bookmarks.defs#bookmarkView");
 const tagValue = string({ maxLength: 640, maxGraphemes: 64 });
 const tagValues = (extra: Record<string, unknown> = {}) => array(tagValue, { maxLength: 100, ...extra });
 
+const preferences = object([], {
+  theme: string({ enum: ["system", "light", "dark"] }),
+  font: string({ enum: ["sans", "serif", "mono"] }),
+  boldText: boolean,
+});
+const preferencesOutput = object([], { preferences: { type: "unknown" } });
 const schemas: Record<string, unknown> = {
+  "link.latr.personal": schema("link.latr.personal", {
+    type: "space", key: "literal:self", title: "L@tr Personal Library",
+    description: "Private bookmarks, reading state, and preferences, accessible only to the account and its authorized apps.",
+    collections: ["community.lexicon.bookmarks.bookmark", "link.latr.bookmarks.metadata", "link.latr.actor.preferences"],
+  }),
+  "link.latr.actor.preferences": schema("link.latr.actor.preferences", {
+    type: "record", key: "literal:self", record: preferences,
+    description: "Account preferences shared across L@tr clients inside a personal space.",
+  }),
+  "link.latr.preferences.getPreferences": schema("link.latr.preferences.getPreferences", query(emptyParams, preferencesOutput, bookmarkErrors)),
+  "link.latr.preferences.setPreferences": schema("link.latr.preferences.setPreferences", procedure(
+    object(["preferences"], { preferences: { type: "unknown" } }), preferencesOutput, bookmarkErrors,
+  )),
+  "link.latr.spaces.migratePublic": schema("link.latr.spaces.migratePublic", procedure(
+    object([], { limit: integer({ minimum: 1, maximum: 25, default: 25 }), cursor: string({ maxLength: 2048 }), upstreamDpopProof: string({ maxLength: 524288 }) }),
+    object(["ok", "scanned", "copied", "reused", "skippedConflict"], {
+      ok: boolean, scanned: integer({ minimum: 0 }), copied: integer({ minimum: 0 }), reused: integer({ minimum: 0 }),
+      skippedConflict: integer({ minimum: 0 }), cursor: string({ maxLength: 2048 }),
+    }), bookmarkErrors,
+  )),
   "link.latr.authFull": schema("link.latr.authFull", {
     type: "permission-set",
     title: "Manage L@tr Reading State",

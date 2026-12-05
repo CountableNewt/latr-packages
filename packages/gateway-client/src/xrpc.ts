@@ -4,6 +4,9 @@ function descriptor(nsid: string, kind: LatrXrpcKind, requiresApplicationCredent
   return Object.freeze({ nsid, kind, method: kind === "query" ? "GET" : "POST", requiresApplicationCredential });
 }
 export const LATR_XRPC = Object.freeze({
+  getPreferences: descriptor("link.latr.preferences.getPreferences", "query"),
+  setPreferences: descriptor("link.latr.preferences.setPreferences", "procedure"),
+  migratePublic: descriptor("link.latr.spaces.migratePublic", "procedure"),
   listBookmarks: descriptor("link.latr.bookmarks.listBookmarks", "query"),
   listTags: descriptor("link.latr.bookmarks.listTags", "query"),
   getBookmark: descriptor("link.latr.bookmarks.getBookmark", "query"),
@@ -92,6 +95,14 @@ export type LatrMigrationResult = {
   retired: number;
   cursor?: string;
 };
+export type LatrPreferences = {
+  theme?: "system" | "light" | "dark";
+  font?: "sans" | "serif" | "mono";
+  boldText?: boolean;
+  [key: string]: unknown;
+};
+export type LatrPreferencesOutput = { preferences: LatrPreferences | null };
+export type LatrPublicMigrationResult = { ok: boolean; scanned: number; copied: number; reused: number; skippedConflict: number; cursor?: string };
 export type LatrListItemsParams = { limit: number; cursor?: string };
 export type LatrListItemsOutput<T> = { records: LatrRepoRecord<T>[]; cursor?: string };
 export type LatrSaveUrlInput = { url: string };
@@ -103,6 +114,9 @@ export type LatrSimpleOk = { ok: boolean };
 export interface LatrXrpcTransport { request<TOutput>(method: LatrXrpcMethod, options?: { params?: Record<string, string | number>; input?: unknown }): Promise<TOutput>; }
 export class LatrXrpcClient {
   constructor(private readonly transport: LatrXrpcTransport) {}
+  getPreferences() { return this.transport.request<LatrPreferencesOutput>(LATR_XRPC.getPreferences); }
+  setPreferences(preferences: LatrPreferences) { return this.transport.request<LatrPreferencesOutput>(LATR_XRPC.setPreferences, { input: { preferences } }); }
+  migratePublic(input: LatrMigrationInput = {}) { return this.transport.request<LatrPublicMigrationResult>(LATR_XRPC.migratePublic, { input }); }
   listBookmarks(parameters: LatrListBookmarksParams = {}) { return this.transport.request<LatrListBookmarksOutput>(LATR_XRPC.listBookmarks, { params: parameters }); }
   listTags(parameters: LatrListTagsParams = {}) { return this.transport.request<LatrListTagsOutput>(LATR_XRPC.listTags, { params: parameters }); }
   getBookmark(subject: string) { return this.transport.request<{ bookmark?: LatrBookmarkView }>(LATR_XRPC.getBookmark, { params: { subject } }); }

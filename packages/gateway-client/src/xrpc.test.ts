@@ -3,7 +3,7 @@ import { LATR_XRPC, LatrXrpcClient, latrXrpcPath } from "./xrpc";
 
 describe("generated L@tr XRPC descriptors", () => {
   test("publishes all methods with exact verbs", () => {
-    expect(Object.keys(LATR_XRPC)).toHaveLength(28);
+    expect(Object.keys(LATR_XRPC)).toHaveLength(31);
     expect(LATR_XRPC.listBookmarks.method).toBe("GET");
     expect(LATR_XRPC.listTags.method).toBe("GET");
     expect(latrXrpcPath(LATR_XRPC.saveBookmark)).toBe("/xrpc/link.latr.bookmarks.saveBookmark");
