@@ -319,6 +319,49 @@ describe("refreshPdsDpopNonce", () => {
     expect(nonce).toBe("next-nonce");
   });
 
+  test("uses the SDK-refreshed nonce after a successful headerless read without probing createSpace", async () => {
+    const calls: string[] = [];
+    let cachedNonce = "stale-nonce";
+    const oauthSession = {
+      did: "did:plc:test",
+      getTokenInfo: async () => ({ aud: "https://pds.example" }),
+      fetchHandler: async (url: string, init?: RequestInit) => {
+        calls.push(`${init?.method ?? "GET"} ${url}`);
+        // The OAuth SDK handles a use_dpop_nonce challenge before returning.
+        cachedNonce = "accepted-after-challenge";
+        return new Response(null, { status: 200 });
+      },
+      server: {
+        dpopNonces: {
+          get: async () => cachedNonce,
+          set: async (_origin: string, nonce: string) => { cachedNonce = nonce; },
+        },
+      },
+    };
+    const nonce = await refreshPdsDpopNonce(oauthSession as never, "com.atproto.space.createSpace", "POST");
+    expect(nonce).toBe("accepted-after-challenge");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatch(/^GET .*listRecords\?/);
+  });
+
+  test("does not use a cached nonce after a failed headerless read", async () => {
+    const calls: string[] = [];
+    const oauthSession = {
+      did: "did:plc:test",
+      getTokenInfo: async () => ({ aud: "https://pds.example" }),
+      fetchHandler: async (url: string, init?: RequestInit) => {
+        calls.push(`${init?.method ?? "GET"} ${url}`);
+        if (url.includes("listRecords")) return new Response(null, { status: 403 });
+        return new Response(null, { status: 400, headers: { "DPoP-Nonce": "probe-nonce" } });
+      },
+      server: { dpopNonces: { get: async () => "old-nonce", set: async () => {} } },
+    };
+    const nonce = await refreshPdsDpopNonce(oauthSession as never, "com.atproto.space.createSpace", "POST");
+    expect(nonce).toBe("probe-nonce");
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toBe("POST https://pds.example/xrpc/com.atproto.space.createSpace");
+  });
+
   test("falls back to write probe when listRecords omits DPoP-Nonce", async () => {
     const calls: string[] = [];
 

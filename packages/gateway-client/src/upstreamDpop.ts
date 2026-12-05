@@ -185,7 +185,7 @@ async function captureNonceFromResponse(
   return readCachedNonce(oauthSession, origin);
 }
 
-/** Prefer response header only — a successful read may consume a nonce without rotating it. */
+/** Capture an explicitly returned nonce before considering the SDK cache. */
 async function captureNonceHeaderOnly(
   oauthSession: OAuthSession,
   origin: string,
@@ -216,7 +216,11 @@ async function advancePdsDpopNonceViaListRecords(
     `${pdsBase}/xrpc/com.atproto.repo.listRecords?${params}`,
     { method: "GET" }
   );
-  return captureNonceHeaderOnly(oauthSession, origin, response);
+  const headerNonce = await captureNonceHeaderOnly(oauthSession, origin, response);
+  if (headerNonce) return headerNonce;
+  // fetchHandler may have handled a nonce challenge internally and cached the
+  // accepted nonce even when its final successful response omits the header.
+  return response.ok ? readCachedNonce(oauthSession, origin) : undefined;
 }
 
 /** Fallback when reads omit DPoP-Nonce; invalid POST bodies still rotate the chain. */
@@ -255,9 +259,8 @@ async function advancePdsDpopNonce(
 }
 
 /**
- * Advance the OAuth session's PDS DPoP nonce chain and return the next nonce to
- * embed in an upstream write proof. PDS nonces are single-use; always refresh
- * before minting proofs rather than reusing a cached value from earlier calls.
+ * Authenticate a PDS read and return its accepted nonce for upstream proofs.
+ * The SDK may refresh the nonce internally; each proof still needs a unique jti.
  *
  * Uses GET listRecords so DevTools does not show spurious createRecord/putRecord
  * 400s during gateway save prep. Record writes still happen only on the gateway.
