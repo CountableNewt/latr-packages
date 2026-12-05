@@ -40,7 +40,9 @@ describe("bookmarkUpstreamProofPlanForGatewayRequest", () => {
     const plan = bookmarkUpstreamProofPlanForGatewayRequest("POST", "/xrpc/link.latr.bookmarks.saveBookmark")!;
     expect(plan.specs.every((spec) => spec.xrpcMethod.startsWith("com.atproto.space."))).toBe(true);
     expect(plan.specs[0]?.xrpcMethod).toBe("com.atproto.space.createSpace");
-    expect(bookmarkUpstreamProofPlanForGatewayRequest("PATCH", "/xrpc/link.latr.bookmarks.setState")).toBeNull();
+    expect(bookmarkUpstreamProofPlanForGatewayRequest("PATCH", "/xrpc/link.latr.bookmarks.setState")).toEqual(
+      bookmarkUpstreamProofPlanForGatewayRequest("POST", "/xrpc/link.latr.bookmarks.setState")
+    );
   });
 
   test("rejects incorrect verbs and unrelated routes", () => {

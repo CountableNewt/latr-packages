@@ -36,6 +36,7 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
     if (is("getPreferences")) return normal([get(1)]);
     if (is("authProbe")) return normal([spec("com.atproto.server.getSession", "GET"), list(2)]);
   }
+  if (method === "PATCH" && is("setBookmarkState")) return normal([get(2), write()]);
   if (method === "POST") {
     if (is("saveBookmark")) return normal([list(8), get(2), write()]);
     if (is("setBookmarkTags")) return normal([get(3), write()]);
