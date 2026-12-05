@@ -32,7 +32,12 @@ space rather than by the namespace owner.
 
 First-party OAuth clients must request `LATR_PERSONAL_SPACE_OAUTH_SCOPE` and
 reauthorize existing accounts. Normal reads and writes target
-`com.atproto.space.*` and must never fall back to public repository writes.
+`com.atproto.space.*`. Probe the PDS before OAuth with `probePdsSpacesSupport`;
+only an explicit unknown-method response enables public repository fallback.
+Authorization errors, outages, and generic HTTP errors do not enable fallback.
+An unsupported PDS should request `LATR_PUBLIC_FALLBACK_OAUTH_SCOPES`, because
+older authorization servers may reject `space:` scopes. Client metadata permits
+both paths. Preferences stay local in unsupported-PDS fallback mode.
 Space record URIs use
 `at:space/{authority}/link.latr.personal/self/{author}/{collection}/{rkey}`.
 

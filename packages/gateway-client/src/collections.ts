@@ -38,14 +38,19 @@ export const LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES = [
   `repo:${LEGACY_COLLECTION_SAVED_ITEM}?action=delete`,
 ] as const;
 
-/** First-party apps write personal data only in the user's own space.
- * Public delete-only legacy grants remain for explicit migration cleanup.
+/** Public repository permissions used only when a PDS explicitly lacks Spaces. */
+export const LATR_PUBLIC_FALLBACK_OAUTH_SCOPES = [
+  ...LATR_BOOKMARK_REPO_OAUTH_SCOPES,
+  LATR_READING_STATE_OAUTH_SCOPE,
+  ...LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES,
+] as const;
+
+/** Metadata permits both paths; clients should probe before requesting scopes.
+ * Spaces remain the default. Public writes are only for unsupported PDSes.
  */
 export const LATR_REPO_OAUTH_SCOPES = [
   LATR_PERSONAL_SPACE_OAUTH_SCOPE,
-  `repo:${COLLECTION_BOOKMARK}?action=delete`,
-  `repo:${COLLECTION_BOOKMARK_METADATA}?action=delete`,
-  ...LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES,
+  ...LATR_PUBLIC_FALLBACK_OAUTH_SCOPES,
 ] as const;
 
 export function isLatrExternalWrapperCollection(collection: string): boolean {

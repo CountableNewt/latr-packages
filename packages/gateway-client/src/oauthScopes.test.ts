@@ -7,6 +7,7 @@ import {
   LATR_READING_STATE_OAUTH_SCOPE,
   LATR_REPO_OAUTH_SCOPES,
   LATR_PERSONAL_SPACE_OAUTH_SCOPE,
+  LATR_PUBLIC_FALLBACK_OAUTH_SCOPES,
 } from "./collections";
 
 describe("L@tr OAuth scopes", () => {
@@ -24,15 +25,11 @@ describe("L@tr OAuth scopes", () => {
     ]);
     expect(LATR_REPO_OAUTH_SCOPES).toEqual([
       LATR_PERSONAL_SPACE_OAUTH_SCOPE,
-      "repo:community.lexicon.bookmarks.bookmark?action=delete",
-      "repo:link.latr.bookmarks.metadata?action=delete",
-      ...LATR_MIGRATION_CLEANUP_REPO_OAUTH_SCOPES,
+      ...LATR_PUBLIC_FALLBACK_OAUTH_SCOPES,
     ]);
-    expect(LATR_REPO_OAUTH_SCOPES.join(" ")).not.toContain("action=create&action=update&action=delete");
+    expect(LATR_PUBLIC_FALLBACK_OAUTH_SCOPES.join(" ")).not.toContain("link.latr.actor.preferences");
+    expect(LATR_PUBLIC_FALLBACK_OAUTH_SCOPES.join(" ")).not.toContain("space:");
     expect(LATR_PERSONAL_SPACE_OAUTH_SCOPE).toContain("collection=community.lexicon.bookmarks.bookmark");
-    expect(LATR_REPO_OAUTH_SCOPES).not.toContain(
-      "repo:link.latr.bookmarks.metadata?action=create&action=update&action=delete"
-    );
     expect(LATR_REPO_OAUTH_SCOPES.join(" ")).not.toMatch(
       /transition:generic|repo:\*/
     );

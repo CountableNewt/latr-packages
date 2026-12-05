@@ -34,6 +34,7 @@ export {
 
 export {
   COLLECTION_PREFERENCES,
+  LATR_PUBLIC_FALLBACK_OAUTH_SCOPES,
   LATR_PERSONAL_SPACE_TYPE,
   LATR_PERSONAL_SPACE_KEY,
   LATR_PERSONAL_SPACE_OAUTH_SCOPE,
@@ -61,3 +62,5 @@ export {
 } from "./saves";
 
 export * from "./xrpc";
+
+export { probePdsSpacesSupport, isUnsupportedSpacesResponse } from "./spacesCapability";

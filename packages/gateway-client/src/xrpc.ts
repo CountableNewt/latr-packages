@@ -102,7 +102,7 @@ export type LatrPreferences = {
   [key: string]: unknown;
 };
 export type LatrPreferencesOutput = { preferences: LatrPreferences | null };
-export type LatrPublicMigrationResult = { ok: boolean; scanned: number; copied: number; reused: number; skippedConflict: number; retired: number; cursor?: string };
+export type LatrPublicMigrationResult = { storage?: "space" | "public"; ok: boolean; scanned: number; copied: number; reused: number; skippedConflict: number; retired: number; cursor?: string };
 export type LatrListItemsParams = { limit: number; cursor?: string };
 export type LatrListItemsOutput<T> = { records: LatrRepoRecord<T>[]; cursor?: string };
 export type LatrSaveUrlInput = { url: string };

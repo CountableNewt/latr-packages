@@ -41,6 +41,13 @@
             "retired"
           ],
           "properties": {
+            "storage": {
+              "type": "string",
+              "enum": [
+                "space",
+                "public"
+              ]
+            },
             "ok": {
               "type": "boolean"
             },

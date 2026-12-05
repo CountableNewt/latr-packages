@@ -27,13 +27,13 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
   const list = (count: number) => spec("com.atproto.space.listRecords", "GET", count);
   const get = (count: number) => spec("com.atproto.space.getRecord", "GET", count);
   const write = (count = 1) => spec("com.atproto.space.applyWrites", "POST", count);
-  const normal = (specs: UpstreamProofSpec[]): LatrBookmarkUpstreamProofPlan => ({ transport: "header", specs: [ensure, ...specs] });
+  const normal = (specs: UpstreamProofSpec[], publicFallback = true): LatrBookmarkUpstreamProofPlan => ({ transport: "header", specs: [ensure, ...specs.filter((entry) => publicFallback && entry.xrpcMethod.startsWith("com.atproto.space.")).map((entry) => ({ ...entry, xrpcMethod: entry.xrpcMethod.replace("com.atproto.space.", "com.atproto.repo.") })), ...specs] });
   const is = (name: keyof typeof LATR_XRPC) => path === latrXrpcPath(LATR_XRPC[name]);
   if (method === "GET") {
     if (is("listBookmarks")) return normal([list(9)]);
     if (is("listTags")) return normal([list(1)]);
     if (is("getBookmark")) return normal([list(8), get(1)]);
-    if (is("getPreferences")) return normal([get(1)]);
+    if (is("getPreferences")) return normal([get(1)], false);
     if (is("authProbe")) return normal([spec("com.atproto.server.getSession", "GET"), list(2)]);
   }
   if (method === "PATCH" && is("setBookmarkState")) return normal([get(2), write()]);
@@ -43,14 +43,14 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
     if (is("renameBookmarkTag") || is("deleteBookmarkTag")) return normal([list(1), write()]);
     if (is("syncBookmarkMetadata")) return normal([list(9), write()]);
     if (is("setBookmarkState") || is("deleteBookmark")) return normal([get(2), write()]);
-    if (is("setPreferences")) return normal([get(1), write()]);
+    if (is("setPreferences")) return normal([get(1), write()], false);
     if (is("migrateBookmarks")) return {
       transport: "body",
-      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 40), list(200), get(75), write(25), spec("com.atproto.repo.applyWrites", "POST", 25)],
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 40), list(200), get(76), write(25), spec("com.atproto.repo.applyWrites", "POST", 25)],
     };
     if (is("migratePublic")) return {
       transport: "body",
-      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(100), write(25), spec("com.atproto.repo.applyWrites", "POST", 25)],
+      specs: [ensure, spec("com.atproto.repo.listRecords", "GET", 1), spec("com.atproto.repo.getRecord", "GET", 25), get(101), write(25), spec("com.atproto.repo.applyWrites", "POST", 25)],
     };
   }
   return null;
