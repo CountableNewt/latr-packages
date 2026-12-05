@@ -72,7 +72,7 @@ const schemas: Record<string, unknown> = {
   "link.latr.preferences.setPreferences": schema("link.latr.preferences.setPreferences", procedure(
     object(["preferences"], { preferences: { type: "unknown" } }), preferencesOutput, bookmarkErrors,
   )),
-  "link.latr.spaces.migratePublic": schema("link.latr.spaces.migratePublic", { description: "Move public bookmarks and metadata into the personal space; delete originals using CID preconditions only after verifying private destination records.", ...procedure(
+  "link.latr.spaces.migratePublic": schema("link.latr.spaces.migratePublic", { description: "Move public bookmarks and metadata into the personal space; delete originals using repository commit compare-and-swap only after verifying private destination records.", ...procedure(
     object([], { limit: integer({ minimum: 1, maximum: 25, default: 25 }), cursor: string({ maxLength: 2048 }), upstreamDpopProof: string({ maxLength: 524288 }) }),
     object(["ok", "scanned", "copied", "reused", "skippedConflict", "retired"], {
       storage: string({ enum: ["space", "public"] }), ok: boolean, scanned: integer({ minimum: 0 }), copied: integer({ minimum: 0 }), reused: integer({ minimum: 0 }),

@@ -43,8 +43,8 @@ Space record URIs use
 
 `link.latr.spaces.migratePublic` copies a bounded page of public bookmarks and
 metadata into the space, then deletes public originals only after verifying
-destination contents. Source deletion uses CID preconditions so concurrent public
-edits remain untouched and are reported as conflicts. Historical public copies
+destination contents. Source deletion uses a public repository commit snapshot (`swapCommit`) so
+concurrent public edits remain untouched and are reported as conflicts. Historical public copies
 elsewhere cannot be retracted.
 Both migration methods carry their larger upstream DPoP proof pools in the JSON
 request body. Spaces currently lack the public repository's `swapRecord`

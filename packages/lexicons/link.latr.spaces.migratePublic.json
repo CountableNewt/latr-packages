@@ -3,7 +3,7 @@
   "id": "link.latr.spaces.migratePublic",
   "defs": {
     "main": {
-      "description": "Move public bookmarks and metadata into the personal space; delete originals using CID preconditions only after verifying private destination records.",
+      "description": "Move public bookmarks and metadata into the personal space; delete originals using repository commit compare-and-swap only after verifying private destination records.",
       "type": "procedure",
       "input": {
         "encoding": "application/json",
