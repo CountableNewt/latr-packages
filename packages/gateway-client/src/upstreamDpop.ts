@@ -18,7 +18,8 @@ function normalizedGatewayPath(gatewayPath: string): string {
  */
 export function bookmarkUpstreamProofPlanForGatewayRequest(
   gatewayMethod: string,
-  gatewayPath: string
+  gatewayPath: string,
+  storageMode: "space" | "public" = "space",
 ): LatrBookmarkUpstreamProofPlan | null {
   const method = gatewayMethod.toUpperCase();
   const path = normalizedGatewayPath(gatewayPath);
@@ -27,7 +28,12 @@ export function bookmarkUpstreamProofPlanForGatewayRequest(
   const list = (count: number) => spec("com.atproto.space.listRecords", "GET", count);
   const get = (count: number) => spec("com.atproto.space.getRecord", "GET", count);
   const write = (count = 1) => spec("com.atproto.space.applyWrites", "POST", count);
-  const normal = (specs: UpstreamProofSpec[], publicFallback = true): LatrBookmarkUpstreamProofPlan => ({ transport: "header", specs: [ensure, ...specs.filter((entry) => publicFallback && entry.xrpcMethod.startsWith("com.atproto.space.")).map((entry) => ({ ...entry, xrpcMethod: entry.xrpcMethod.replace("com.atproto.space.", "com.atproto.repo.") })), ...specs] });
+  const normal = (specs: UpstreamProofSpec[], publicFallback = true): LatrBookmarkUpstreamProofPlan => {
+    if (storageMode === "public" && publicFallback) {
+      return { transport: "header", specs: [list(1), get(1), ...specs.map((entry) => ({ ...entry, xrpcMethod: entry.xrpcMethod.replace("com.atproto.space.", "com.atproto.repo.") }))] };
+    }
+    return { transport: "header", specs: [ensure, ...specs] };
+  };
   const is = (name: keyof typeof LATR_XRPC) => path === latrXrpcPath(LATR_XRPC[name]);
   if (method === "GET") {
     if (is("listBookmarks")) return normal([list(9)]);
